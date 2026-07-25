@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建设工程造价咨询费计算器 · 粤价函〔2011〕742号</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --line:#e6e9f2; --txt:#1f2733;
+    --sub:#6b7688; --pri:#2f6fed; --pri-d:#1f53c0; --ok:#1f9d57;
+    --warn:#c8841a; --tier:#f7f9ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Microsoft YaHei",Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--txt);line-height:1.6;padding:24px 14px}
+  .wrap{max-width:920px;margin:0 auto}
+  header{background:linear-gradient(135deg,#2f6fed,#5b8def);color:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 6px 18px rgba(47,111,237,.25)}
+  header h1{margin:0 0 6px;font-size:21px}
+  header p{margin:2px 0;font-size:13px;opacity:.95}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:2px 10px;border-radius:20px;font-size:12px;margin-top:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px;box-shadow:0 2px 8px rgba(20,30,60,.04)}
+  .card h2{margin:0 0 14px;font-size:16px;color:var(--pri-d);border-left:4px solid var(--pri);padding-left:10px}
+  label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
+  select,input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:#fff;color:var(--txt);outline:none}
+  select:focus,input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+  .row{display:flex;gap:12px}.row>div{flex:1}
+  .hint{font-size:12px;color:var(--sub);margin-top:4px}
+  .extra{margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:10px;background:var(--tier)}
+  .extra.hidden{display:none}
+  .unitfix{display:flex;align-items:center;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:var(--sub);font-size:15px}
+  .slot{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;background:#fcfdff}
+  .slot-head{font-size:15px;font-weight:700;color:var(--pri-d);margin-bottom:6px}
+  .slot-head .tag{background:var(--pri);color:#fff;border-radius:6px;padding:1px 9px;font-size:12px;margin-right:6px}
+  button{margin-top:6px;width:100%;padding:13px;border:none;border-radius:10px;background:var(--pri);color:#fff;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(47,111,237,.3)}
+  button:hover{background:var(--pri-d)}
+  .result{margin-top:18px;display:none}.result.show{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .amount{font-size:30px;font-weight:800;color:var(--ok);text-align:center;margin:6px 0}
+  .amount small{font-size:14px;color:var(--sub);font-weight:500}
+  .formulaSub{text-align:center;font-size:14px;color:var(--pri-d);font-weight:600;margin-top:2px}
+  .formula-line{font-family:Consolas,Menlo,"Courier New",monospace;font-size:14px;color:#1f2733;background:#fbfdff;border:1px solid var(--line);border-radius:8px;padding:7px 11px;margin:5px 0;white-space:pre-wrap;word-break:break-all}
+  .formula-sum{font-family:Consolas,Menlo,"Courier New",monospace;font-size:14px;font-weight:700;color:var(--pri-d);background:#eef4ff;border:1px solid #cfe0ff;border-radius:8px;padding:8px 11px;margin:8px 0}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 10px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:var(--tier);color:var(--sub);font-weight:600}
+  .note{font-size:12px;color:var(--sub);margin-top:12px;background:var(--tier);border-radius:8px;padding:10px 12px}
+  .note b{color:var(--warn)}
+  .step-title{font-size:13px;color:var(--sub);margin:16px 0 2px;font-weight:600}
+  .floor-line{color:var(--warn);font-size:13px;margin-top:4px}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin:24px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>建设工程造价咨询费计算器</h1>
+    <p>依据《广东省物价局关于调整我省建设工程造价咨询服务收费的复函》</p>
+    <p>发文文号：粤价函〔2011〕742号　|　实施时间：2011年9月1日（试行）</p>
+    <span class="badge">附件收费标准为最高标准 · 差额定率累进计费</span>
+  </header>
+
+  <div class="card">
+    <h2>① 选择咨询项目</h2>
+    <div id="slotA"></div>
+    <label for="discountRate">折扣率（%）</label>
+    <input id="discountRate" type="number" min="0" max="100" step="any" placeholder="100" value="100">
+    <div class="hint">按双方协商的折扣收取，100 表示按最高标准全额（不打折）；例如填 80 表示按 80% 收取。</div>
+    <button id="calcBtn">计算咨询费</button>
+  </div>
+
+  <div class="card result" id="resultCard">
+    <h2>② 计算结果与计算过程</h2>
+    <div class="amount" id="finalAmount">—</div>
+    <div class="formulaSub hidden" id="formulaSub"></div>
+    <div class="step-title">计算过程（计算公式）</div>
+    <div id="processWrap"></div>
+    <div class="note" id="finalNote"></div>
+  </div>
+
+  <div class="note card">
+    <b>说明（粤价函〔2011〕742号 附件备注）：</b><br>
+    1、以上收费标准为<b>最高收费标准</b>，委托双方可在最高标准范围内协商确定。<br>
+    2、造价咨询不足 2000 元的按 2000 元收取。<br>
+    3、工程主材无论是否计入工程造价均应计入取费基数；合同包干价加签证项目，包干价部分应计入取费基数。<br>
+    4、工程预算、结算的编制或审核收费标准不含钢筋及预埋件计算，需另计。<br>
+    5、本结果仅按文件最高标准测算，实际以双方协商（折扣率）为准；引用时请以正式文件及现行有效规定为准。
+  </div>
+  <footer>离线单文件工具，计算均在浏览器本地完成。</footer>
+</div>
+
+<script>
+const PROJECTS = [
+  { id:'estimate', name:'1. 投资估算的编制或审核', base:'估算价',
+    desc:'依据可行性研究方案编制或核对项目投资估算，出具投资估算报告或审核报告。',
+    type:'tiered',
+    tiers:[{up:100,rate:1.3,unit:'‰'},{up:500,rate:1.1},{up:1000,rate:0.9},{up:5000,rate:0.7},{up:10000,rate:0.5},{up:Infinity,rate:0.4}] },
+  { id:'budgetOutline', name:'2. 工程概算的编制或审核', base:'概算价',
+    desc:'依据初步设计图纸计算或复核工程量，出具工程概算书或审核报告。',
+    type:'tiered',
+    tiers:[{up:100,rate:2.0,unit:'‰'},{up:500,rate:1.8},{up:1000,rate:1.6},{up:5000,rate:1.3},{up:10000,rate:1.2},{up:Infinity,rate:1.1}] },
+  { id:'budgetList_q', name:'3. 工程预算的编制或审核（清单计价法·单独编制/审核工程量清单）', base:'预算造价（预算价、招标控制价）',
+    desc:'依据施工图编制或审核工程量清单，出具工程量清单书或审核报告。',
+    type:'tiered',
+    tiers:[{up:100,rate:3.0,unit:'‰'},{up:500,rate:2.5},{up:1000,rate:2.4},{up:5000,rate:2.2},{up:10000,rate:2.0},{up:Infinity,rate:1.8}] },
+  { id:'budgetList_p', name:'3. 工程预算的编制或审核（清单计价法·单独编制/审核预算造价）', base:'预算造价（预算价、招标控制价、投标报价）',
+    desc:'依据施工图、工程量清单编制或审核工程量清单报价，出具工程报价书或审核报告。',
+    type:'tiered',
+    tiers:[{up:100,rate:1.8,unit:'‰'},{up:500,rate:1.6},{up:1000,rate:1.4},{up:5000,rate:1.2},{up:10000,rate:0.9},{up:Infinity,rate:0.8}] },
+  { id:'budgetList_combo', name:'3. 工程预算的编制或审核（清单计价法·编制/审核工程量清单 + 编制/审核预算造价 合并）', base:'预算造价（预算价、招标控制价、投标报价）',
+    desc:'同一预算造价基数，分别按“单独编制/审核工程量清单”与“单独编制/审核预算造价”两套费率计算后相加。',
+    type:'combo', parts:['budgetList_q','budgetList_p'] },
+  { id:'budgetQuota', name:'3. 工程预算的编制或审核（定额计价法·编制或审核预算造价）', base:'预算造价（预算价、招标控制价、投标报价）',
+    desc:'依据施工图编制或审核工程预算，出具工程预算书或审核报告。',
+    type:'tiered',
+    tiers:[{up:100,rate:3.5,unit:'‰'},{up:500,rate:3.0},{up:1000,rate:2.8},{up:5000,rate:2.7},{up:10000,rate:2.4},{up:Infinity,rate:2.0}] },
+  { id:'settleMake', name:'4. 工程结算的编制', base:'结算价',
+    desc:'依据竣工图等竣工资料编制工程结算，出具工程结算书。',
+    type:'tiered',
+    tiers:[{up:100,rate:4.5,unit:'‰'},{up:500,rate:4.0},{up:1000,rate:3.5},{up:5000,rate:3.3},{up:10000,rate:3.0},{up:Infinity,rate:2.5}] },
+  { id:'settleAudit', name:'5. 工程结算审核（基本收费 + 效益收费）', base:'送审结算价',
+    desc:'依据竣工图、签证资料、工程结算书等审核，出具工程结算审核报告。总收费 = 基本收费 + 效益收费。',
+    type:'settle',
+    tiers:[{up:100,rate:2.8,unit:'‰'},{up:500,rate:2.5},{up:1000,rate:2.2},{up:5000,rate:1.6},{up:10000,rate:1.3},{up:Infinity,rate:1.0}],
+    benefitRate:5 },
+  { id:'wholeProcess', name:'6. 施工阶段全过程造价控制', base:'概算价',
+    desc:'从工程量清单编制开始到工程结算审核的造价咨询服务（不含驻场人员费用）。',
+    type:'tiered',
+    tiers:[{up:100,rate:12,unit:'‰'},{up:500,rate:11},{up:1000,rate:10},{up:5000,rate:9},{up:10000,rate:8},{up:Infinity,rate:7}] },
+  { id:'dispute', name:'7. 工程造价纠纷鉴证', base:'鉴证后标的额（争议差额）',
+    desc:'受委托进行鉴证。争议差额 ≤1000万元按 5% 收取，1000万元以上部分按 4% 收取（差额定率累进）。',
+    type:'tiered',
+    tiers:[{up:1000,rate:5,unit:'%'},{up:Infinity,rate:4,unit:'%'}] },
+  { id:'steel', name:'8. 钢筋及预埋件计算', base:'实际钢筋使用量',
+    desc:'依据施工图纸、设计标准和施工操作规程计算或审核钢筋（或铁件）重量。',
+    type:'steel', ratePerTon:12 },
+  { id:'hourly', name:'9. 工程造价咨询工日收费', base:'—',
+    desc:'受委托派出专业人员从事工程造价咨询服务，按工时计费。',
+    type:'hourly',
+    staff:[{name:'具有高级工程师职称的注册造价师',rate:190},{name:'注册造价师或高级咨询人员',rate:150},{name:'工程中级资格专业人员',rate:100},{name:'工程造价初级资格专业人员',rate:60}] }
+];
+
+function fmt(n){ return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtMoney(n){ return '¥ ' + fmt(n); }
+function plain(n){ return Number(Number(n).toFixed(2)).toString(); }
+function ratePct(unit, rate){ let v=(unit==='%')?rate:rate/10; let s=v.toFixed(4).replace(/\.?0+$/,''); return s+'%'; }
+
+function calcTiers(amountYuan, tiers){
+  let steps=[], total=0, low=0;
+  for(const t of tiers){
+    if(amountYuan <= low) break;
+    const high = (t.up===Infinity) ? amountYuan : Math.min(amountYuan, t.up*1e4);
+    const seg = high - low;
+    if(seg > 0){
+      const factor = (t.unit==='%') ? 0.01 : 0.001;
+      const fee = seg * t.rate * factor;
+      total += fee;
+      steps.push({low, high, seg, rate:t.rate, unit:t.unit||'‰', fee});
+    }
+    low = high;
+  }
+  return {total, steps};
+}
+
+function buildTierTable(steps){
+  let rows = steps.map(s=>{
+    const rateStr = ratePct(s.unit, s.rate);
+    return '<tr><td>'+fmtMoney(s.low)+' ～ '+fmtMoney(s.high)+'</td>'
+      + '<td>'+fmtMoney(s.seg)+'</td>'
+      + '<td>'+rateStr+'</td>'
+      + '<td>'+fmtMoney(s.fee)+'</td></tr>';
+  }).join('');
+  const tbl='<table><thead><tr><th>计费区间</th><th>区间金额</th><th>费率</th><th>本段费用</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  const lines = steps.map(s=>'<div class="formula-line">'+plain(s.seg)+' * '+ratePct(s.unit,s.rate)+' = '+plain(s.fee)+'</div>').join('');
+  const sumLine = '<div class="formula-sum">分段累加 = '+plain(steps.reduce((s,x)=>s+x.fee,0))+'</div>';
+  return tbl + sumLine + lines;
+}
+
+/* ===== 单个槽位 UI ===== */
+const slotsWrap = document.getElementById('slotA');
+function slotHTML(){
+  return `
+  <div class="slot" id="a_slot">
+    <div class="slot-head"><span class="tag">项目</span></div>
+    <label>咨询项目名称</label>
+    <select id="a_proj"></select>
+    <div class="hint" id="a_desc"></div>
+    <div class="extra hidden" id="a_baseBox">
+      <label>收费基数（<span id="a_baseName">—</span>）</label>
+      <div class="row"><div><input id="a_amount" type="number" min="0" step="any" placeholder="请输入金额"></div><div style="max-width:120px"><select id="a_unit"><option value="1">元</option><option value="10000">万元</option></select></div></div>
+      <div class="hint" id="a_baseHint"></div>
+    </div>
+    <div class="extra hidden" id="a_settleBox">
+      <label>核减额</label>
+      <div class="row"><div><input id="a_cut" type="number" min="0" step="any" placeholder="核减金额"></div><div style="max-width:120px"><select id="a_cutUnit"><option value="1">元</option><option value="10000">万元</option></select></div></div>
+      <label style="margin-top:10px">核增额</label>
+      <div class="row"><div><input id="a_add" type="number" min="0" step="any" placeholder="核增金额"></div><div style="max-width:120px"><select id="a_addUnit"><option value="1">元</option><option value="10000">万元</option></select></div></div>
+      <div class="hint">效益收费 =（|核减额| + |核增额|）× 5%</div>
+    </div>
+    <div class="extra hidden" id="a_steelBox">
+      <label>钢筋（或铁件）实际用量</label>
+      <div class="row"><div><input id="a_tons" type="number" min="0" step="any" placeholder="请输入吨数"></div><div style="max-width:120px"><span class="unitfix">吨</span></div></div>
+      <div class="hint">收费标准：12 元 / 吨</div>
+    </div>
+    <div class="extra hidden" id="a_hourlyBox">
+      <label>人员类别</label>
+      <select id="a_staff"></select>
+      <label style="margin-top:12px">工作工时</label>
+      <div class="row"><div><input id="a_hours" type="number" min="0" step="any" placeholder="请输入工时"></div><div style="max-width:120px"><span class="unitfix">小时</span></div></div>
+    </div>
+  </div>`;
+}
+slotsWrap.insertAdjacentHTML('beforeend', slotHTML());
+const sel=document.getElementById('a_proj');
+PROJECTS.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;sel.appendChild(o);});
+function fillStaffInto(){
+  const s=document.getElementById('a_staff'); s.innerHTML='';
+  PROJECTS.find(x=>x.id==='hourly').staff.forEach((st,i)=>{const o=document.createElement('option');o.value=i;o.textContent=st.name+'（'+st.rate+'元/工时）';s.appendChild(o);});
+}
+function refreshSlot(){
+  const pid=document.getElementById('a_proj').value;
+  ['a_baseBox','a_settleBox','a_steelBox','a_hourlyBox'].forEach(b=>document.getElementById(b).classList.add('hidden'));
+  if(!pid){ document.getElementById('a_desc').textContent=''; return; }
+  const p=PROJECTS.find(x=>x.id===pid);
+  document.getElementById('a_desc').textContent=p.desc;
+  if(p.type==='tiered'||p.type==='settle'||p.type==='combo'){
+    document.getElementById('a_baseBox').classList.remove('hidden');
+    document.getElementById('a_baseName').textContent=p.base;
+    document.getElementById('a_baseHint').textContent = (p.type==='settle') ? '请填写“送审结算价”作为基本收费基数；效益收费另在下方填写。' : '按“'+p.base+'”计取，采用差额定率累进计费。';
+  }
+  if(p.type==='settle') document.getElementById('a_settleBox').classList.remove('hidden');
+  if(p.type==='steel') document.getElementById('a_steelBox').classList.remove('hidden');
+  if(p.type==='hourly'){ document.getElementById('a_hourlyBox').classList.remove('hidden'); fillStaffInto(); }
+}
+sel.addEventListener('change',refreshSlot);
+sel.value=PROJECTS[0].id; refreshSlot();
+
+/* ===== 计算 ===== */
+function computeSlot(){
+  const pid=document.getElementById('a_proj').value;
+  if(!pid) return null;
+  const p=PROJECTS.find(x=>x.id===pid);
+  let total=0, processHTML='', note='', floorApplied=false;
+  const val=(id)=>parseFloat(document.getElementById('a_'+id).value);
+  const un=(id)=>parseFloat(document.getElementById('a_'+id).value);
+
+  if(p.type==='tiered'){
+    const amt = val('amount') * un('unit');
+    if(!isFinite(amt)||amt<=0){ alert('请为【'+p.name+'】输入有效的'+p.base); throw 'invalid'; }
+    const r=calcTiers(amt,p.tiers); total=r.total;
+    processHTML=buildTierTable(r.steps);
+    note='计费基数：'+fmtMoney(amt)+'（'+p.base+'）';
+  }
+  else if(p.type==='combo'){
+    const amt = val('amount') * un('unit');
+    if(!isFinite(amt)||amt<=0){ alert('请为【'+p.name+'】输入有效的'+p.base); throw 'invalid'; }
+    let cTotal=0, cHTML='';
+    p.parts.forEach((pid2,idx)=>{
+      const sub=PROJECTS.find(x=>x.id===pid2);
+      const r=calcTiers(amt, sub.tiers);
+      cTotal+=r.total;
+      cHTML+='<div class="step-title">（'+(idx+1)+'）'+sub.name+'</div>';
+      cHTML+=buildTierTable(r.steps);
+    });
+    total=cTotal;
+    processHTML=cHTML;
+    processHTML+='<div class="formula-sum">'+p.name+' = 子项(1) + 子项(2) = '+plain(cTotal)+'</div>';
+    note='计费基数：'+fmtMoney(amt)+'（'+p.base+'，两项共用同一基数）';
+  }
+  else if(p.type==='settle'){
+    const amt = val('amount') * un('unit');
+    const cut = Math.abs(val('cut')||0) * un('cutUnit');
+    const add = Math.abs(val('add')||0) * un('addUnit');
+    if(!isFinite(amt)||amt<=0){ alert('请为【'+p.name+'】输入有效的送审结算价'); throw 'invalid'; }
+    const r=calcTiers(amt,p.tiers); const basic=r.total;
+    const benefit=(cut+add)*p.benefitRate/100; total=basic+benefit;
+    let t='<div class="step-title">（1）基本收费（按送审结算价差额定率累进）</div>'+buildTierTable(r.steps);
+    t+='<div class="step-title">（2）效益收费</div>';
+    t+='<div class="formula-line">效益收费 = (|核减额| + |核增额|) * 5% = ('+plain(cut)+' + '+plain(add)+') * 5% = '+plain(benefit)+'</div>';
+    t+='<table><thead><tr><th>项目</th><th>金额</th><th>费率</th><th>费用</th></tr></thead><tbody>'
+      +'<tr><td>核减额</td><td>'+fmtMoney(cut)+'</td><td rowspan="2">5%</td><td rowspan="2">'+fmtMoney(benefit)+'</td></tr>'
+      +'<tr><td>核增额</td><td>'+fmtMoney(add)+'</td></tr></tbody></table>';
+    t+='<div class="formula-sum">'+p.name+' = 基本收费 '+plain(basic)+' + 效益收费 '+plain(benefit)+' = '+plain(total)+'</div>';
+    processHTML=t;
+    note='送审结算价：'+fmtMoney(amt)+'；核减额：'+fmtMoney(cut)+'；核增额：'+fmtMoney(add);
+  }
+  else if(p.type==='steel'){
+    const tons=val('tons');
+    if(!isFinite(tons)||tons<=0){ alert('请为【'+p.name+'】输入有效的吨数'); throw 'invalid'; }
+    total=tons*p.ratePerTon;
+    processHTML='<div class="formula-line">钢筋及预埋件计算 = 用量 * 单价 = '+fmt(tons)+' * '+p.ratePerTon+' = '+plain(total)+'</div>'
+      +'<table><thead><tr><th>项目</th><th>数量</th><th>单价</th><th>费用</th></tr></thead><tbody>'
+      +'<tr><td>钢筋及预埋件计算</td><td>'+fmt(tons)+' 吨</td><td>'+p.ratePerTon+' 元/吨</td><td>'+fmtMoney(total)+'</td></tr></tbody></table>';
+    note='按实际钢筋使用量计费。';
+  }
+  else if(p.type==='hourly'){
+    const si=parseInt(document.getElementById('a_staff').value);
+    const hours=val('hours');
+    const st=p.staff[si];
+    if(!isFinite(hours)||hours<=0){ alert('请为【'+p.name+'】输入有效的工作工时'); throw 'invalid'; }
+    total=hours*st.rate;
+    processHTML='<div class="formula-line">工时收费 = 工时 * 单价 = '+fmt(hours)+' * '+st.rate+' = '+plain(total)+'</div>'
+      +'<table><thead><tr><th>人员类别</th><th>工时</th><th>单价</th><th>费用</th></tr></thead><tbody>'
+      +'<tr><td>'+st.name+'</td><td>'+fmt(hours)+' 小时</td><td>'+st.rate+' 元/工时</td><td>'+fmtMoney(total)+'</td></tr></tbody></table>';
+    note='按工时计费，不执行 2000 元最低收费下限。';
+  }
+
+  let displayTotal=total;
+  if(p.type!=='hourly' && total<2000){ displayTotal=2000; floorApplied=true; }
+  return {name:p.name, total, displayTotal, floorApplied, processHTML, note};
+}
+
+document.getElementById('calcBtn').addEventListener('click',()=>{
+  let a;
+  try{ a=computeSlot(); }catch(e){ return; }
+  if(!a){ alert('请选择一个咨询项目'); return; }
+
+  let html='';
+  html+='<div class="step-title">'+a.name+'</div>';
+  html+=a.processHTML;
+  if(a.floorApplied) html+='<div class="floor-line">※ 测算值 '+fmtMoney(a.total)+' < 2000 元，按文件不足 2000 元按 2000 元收取，故本项目取 ¥2000</div>';
+  html+='<div class="formula-sum">最高收费合计 = '+plain(a.displayTotal)+' 元</div>';
+
+  const dr = parseFloat(document.getElementById('discountRate').value);
+  const rate = isFinite(dr) ? Math.max(0, Math.min(100, dr)) : 100;
+  const actual = a.displayTotal * rate / 100;
+  html+='<div class="step-title">折扣</div>';
+  html+='<div class="formula-line">实际收费 = 最高收费合计 * 折扣率 = '+plain(a.displayTotal)+' * '+plain(rate)+'% = '+plain(actual)+'</div>';
+  html+='<div class="formula-sum">实际收费 = '+plain(actual)+' 元</div>';
+
+  document.getElementById('finalAmount').innerHTML=fmtMoney(actual)+' <small>元（折扣率 '+plain(rate)+'%）</small>';
+  document.getElementById('finalNote').innerHTML='<b>计费说明：</b>'+a.note+'<br>本结果为按文件<b>最高收费标准</b>测算，实际由委托双方按协商折扣率确定。';
+  document.getElementById('processWrap').innerHTML=html;
+  document.getElementById('resultCard').classList.add('show');
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+</script>
+</body>
+</html>
